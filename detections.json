@@ -1,0 +1,11 @@
+{
+  "ornek_veri": true,
+  "aciklama": "Bu dosyadaki tespitler ÖRNEKTİR. Model sonuçları gelince bu listeyi gerçek verilerle değiştir.",
+  "tespitler": [
+    { "koloni": "Örnek Koloni A", "enlem": -70.6213, "boylam": -8.1462,  "guven": 0.94, "tarih": "2024-11-03", "goruntu": "images/ornek_a.svg" },
+    { "koloni": "Örnek Koloni B", "enlem": -75.5420, "boylam": -27.0310, "guven": 0.88, "tarih": "2024-10-21", "goruntu": "images/ornek_b.svg" },
+    { "koloni": "Örnek Koloni C", "enlem": -66.6650, "boylam": 140.0120, "guven": 0.81, "tarih": "2024-11-15", "goruntu": "images/ornek_c.svg" },
+    { "koloni": "Örnek Koloni D", "enlem": -74.6400, "boylam": 165.4100, "guven": 0.76, "tarih": "2024-12-02", "goruntu": "images/ornek_d.svg" },
+    { "koloni": "Örnek Koloni E", "enlem": -68.1800, "boylam": 69.6200,  "guven": 0.67, "tarih": "2024-10-09", "goruntu": "images/ornek_e.svg" }
+  ]
+}
