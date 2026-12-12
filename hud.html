@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koloni Tespit Sistemi · HUD Tema Denemesi</title>
+<!-- TEMA DENEMESİ: Hedefleme ekranı (HUD) görünümü. Ana site index.html'dir. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Renkler ---------- */
+:root{
+  --bg:#05080a;      /* neredeyse siyah */
+  --panel:#0a1013;
+  --line:#1b282e;    /* ince ayırıcı çizgiler */
+  --text:#c3cfd5;
+  --dim:#6f8189;
+  --hud:#3dfc7a;     /* HUD yeşili (tespit rengi) */
+  --ice:#8fd0f2;     /* buz mavisi, ikincil vurgu */
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:300 15px/1.7 "IBM Plex Mono",monospace;letter-spacing:.02em}
+a{color:var(--ice)}
+:focus-visible{outline:1px solid var(--hud);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- Üst şerit ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px max(16px,3vw);border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.14em}
+.bar .id{color:var(--hud);font-weight:600}
+.bar nav{display:flex;gap:18px;flex-wrap:wrap}
+.bar nav a{color:var(--dim);text-decoration:none}
+.bar nav a:hover{color:var(--text)}
+
+/* ---------- HUD alanı ---------- */
+.hud{display:grid;grid-template-columns:1fr 280px;border-bottom:1px solid var(--line)}
+.view{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* hafif tarama çizgileri ve kenar kararması */
+.view::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0000 0 2px,#00000026 2px 3px),radial-gradient(ellipse at center,#0000 55%,#000a 100%)}
+
+.side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;font-size:12px}
+.side h2{margin:0;padding:14px 16px;font-size:11px;font-weight:400;letter-spacing:.18em;color:var(--dim);border-bottom:1px solid var(--line)}
+.ctrl{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ctrl button{flex:1;background:none;border:1px solid var(--line);color:var(--dim);font:400 11px "IBM Plex Mono",monospace;letter-spacing:.06em;padding:7px 0;cursor:pointer}
+.ctrl #pause{flex:1.8}
+.ctrl button[aria-pressed=true]{border-color:var(--hud);color:var(--hud)}
+.ctrl button:hover{color:var(--text)}
+.tgts{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.tgts button{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--dim);font:inherit;padding:10px 16px;cursor:pointer}
+.tgts button:hover{background:#0f171b}
+.tgts .n{color:var(--dim)}
+.tgts .c{font-variant-numeric:tabular-nums}
+.tgts li.locked button{color:var(--text)}
+.tgts li.locked .n,.tgts li.locked .c{color:var(--hud)}
+.tgts li.active button{background:#0f1a14;box-shadow:inset 2px 0 0 var(--hud)}
+.sample{padding:12px 16px;border-top:1px solid var(--line);color:#d9b84a;font-size:11px;letter-spacing:.06em}
+
+/* ---------- Brifing bölümleri ---------- */
+main{max-width:1080px;margin:0 auto;padding:0 max(16px,3vw) 64px}
+.sec{display:grid;grid-template-columns:220px 1fr;gap:32px;padding:56px 0;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+.sec h2{margin:0;font-size:12px;font-weight:400;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.sec h2 b{display:block;color:var(--hud);font-weight:600;font-size:28px;letter-spacing:0;margin-bottom:6px}
+.sec p{margin:0 0 14px;max-width:68ch}
+.sec .lead{font-size:18px;font-weight:400;color:#e6eef1;line-height:1.55}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:24px}
+.kv div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;font-size:12px;color:var(--dim)}
+.kv b{display:block;color:var(--text);font-weight:600;font-size:16px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;padding:14px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s,decimal-leading-zero);color:var(--hud);font-weight:600}
+ol.steps b{color:#e6eef1;font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:400;color:var(--dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+td.conf{color:var(--hud)}
+.warn{border:1px solid #5a4a14;color:#d9b84a;padding:10px 14px;font-size:12px;margin:0 0 18px}
+.todo{border:1px dashed var(--line);color:var(--dim);padding:18px;text-align:center;font-size:12px;margin-top:18px}
+footer{padding:28px 0;color:var(--dim);font-size:11px;letter-spacing:.08em}
+
+/* ---------- Mobil ---------- */
+@media(max-width:820px){
+  .hud{grid-template-columns:1fr}
+  .view{aspect-ratio:4/3}
+  .side{border-left:0;border-top:1px solid var(--line)}
+  .tgts{max-height:none}
+  .sec{grid-template-columns:1fr;gap:16px;padding:40px 0}
+  .bar nav{gap:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="id">PNG-DET // KOLONİ TESPİT SİSTEMİ</span>
+  <nav aria-label="Bölümler"><a href="#ozet">Özet</a><a href="#yontem">Yöntem</a><a href="#sonuclar">Sonuçlar</a><a href="#hakkimda">Hakkımda</a></nav>
+</header>
+
+<section class="hud" aria-label="Hedefleme ekranı">
+  <div class="view"><canvas id="v" role="img" aria-label="Uydu görüntüsü üzerinde hedefleme ekranı: koloniler sırayla bulunup kilitleniyor"></canvas></div>
+  <aside class="side">
+    <h2>BANT / KONTROL</h2>
+    <div class="ctrl" role="group" aria-label="Sentinel-2 bandı">
+      <button data-b="B4" aria-pressed="true" title="Kırmızı">B4</button>
+      <button data-b="B3" aria-pressed="false" title="Yeşil">B3</button>
+      <button data-b="B8" aria-pressed="false" title="Yakın kızılötesi">B8</button>
+      <button id="pause" aria-pressed="false">DURAKLAT</button>
+    </div>
+    <h2>HEDEF LİSTESİ</h2>
+    <ul class="tgts" id="tgts"><li style="padding:12px 16px">Yükleniyor…</li></ul>
+    <div class="sample" id="sampleNote">ÖRNEK VERİ — gerçek model çıktısı değildir</div>
+  </aside>
+</section>
+
+<main>
+  <section class="sec" id="ozet">
+    <h2><b>01</b>Özet</h2>
+    <div>
+      <p class="lead">Sentinel-2 uydu görüntülerinde imparator penguen kolonilerinin bıraktığı guano lekelerini makine öğrenmesiyle otomatik tespit etmek ve kolonileri deniz buzu değişimiyle ilişkilendirmek.</p>
+      <p>Binlerce penguenin dışkısı beyaz deniz buzunun üzerinde kahverengi bir iz bırakır. Bu iz 10 metre çözünürlükteki uydu görüntülerinde seçilebilir; böylece kolonilere gitmeden konumları ve zaman içindeki değişimleri izlenebilir.</p>
+      <div class="kv">
+        <div><b>Sentinel-2 L2A</b>Veri kaynağı</div>
+        <div><b>10 m</b>Piksel çözünürlüğü</div>
+        <div><b>B4 · B3 · B8</b>Kullanılan bantlar</div>
+        <div><b>RF → CNN</b>Model planı</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="yontem">
+    <h2><b>02</b>Yöntem</h2>
+    <ol class="steps">
+      <li><span><b>Veri toplama.</b> Antarktika kıyısı için bulutsuz Sentinel-2 L2A sahneleri.</span></li>
+      <li><span><b>Ön işleme.</b> B4, B3, B8 bantlarının seçimi ve kıyı bölgelerinin kesilmesi.</span></li>
+      <li><span><b>Etiketleme.</b> Bilinen kolonilerde guano piksellerinin işaretlenmesi.</span></li>
+      <li><span><b>Model.</b> Random Forest ile başlangıç, ardından CNN ile karşılaştırma.</span></li>
+      <li><span><b>Tespit.</b> Yeni sahnelerde çalıştırma ve her tespit için güven skoru.</span></li>
+      <li><span><b>Deniz buzu analizi.</b> Kolonilerin yıllara göre deniz buzu verisiyle karşılaştırılması.</span></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="sonuclar">
+    <h2><b>03</b>Sonuçlar</h2>
+    <div>
+      <p class="warn" id="sampleWarn">Aşağıdaki tespitler örnek veridir. Model henüz eğitilmedi.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>#</th><th>Koloni</th><th>Enlem</th><th>Boylam</th><th>Güven</th><th>Tarih</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="todo">Model başarı ölçüleri ve deniz buzu grafikleri yakında.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="hakkimda">
+    <h2><b>04</b>Hakkımda</h2>
+    <div>
+      <p>Yönetim Bilişim Sistemleri öğrencisiyim. Bu projede uzaktan algılama, makine öğrenmesi ve web geliştirmeyi birlikte öğreniyorum.</p>
+      <p><a href="https://github.com/edakiliccc/penguen_proje">GitHub deposu →</a></p>
+    </div>
+  </section>
+
+  <footer>© 2026 · Tema denemesi · Örnek veriler gerçek tespit değildir.</footer>
+</main>
+
+<script>
+/* =========================================================
+   HUD TEMA DENEMESİ
+   - detections.json'u okur
+   - Sahte bir "uydu görüntüsü" üretir (gerçek görüntü değil)
+   - Hedef çerçevesi kolonileri sırayla arar, izler ve kilitlenir
+   ========================================================= */
+const HUD = '#3dfc7a', ICE = '#8fd0f2';
+const $ = id => document.getElementById(id);
+const cv = $('v'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Tuvali ekran boyutuna uydur ---------- */
+let W = 0, H = 0;
+function resize() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr | 0; cv.height = H * dpr | 0;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+new ResizeObserver(resize).observe(cv);
+
+/* ---------- Gürültü: doğal görünümlü buz dokusu için ---------- */
+function makeNoise(seed) {
+  let s = seed; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const N = 64, g = Array.from({length: N * N}, r);
+  const at = (x, y) => g[((y % N + N) % N) * N + ((x % N + N) % N)];
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+const noise = makeNoise(7);
+const fbm = (x, y) => { let v = 0, a = .5, f = 1; for (let o = 0; o < 5; o++) { v += a * noise(x * f, y * f); a *= .5; f *= 2; } return v; };
+
+/* ---------- Sahte uydu sahnesi (3 bant için 3 görüntü) ---------- */
+const IW = 480, IH = 360, scenes = {};
+function buildScenes(tg) {
+  const lum = new Float32Array(IW * IH), gm = new Float32Array(IW * IH), sea = new Uint8Array(IW * IH);
+  for (let y = 0; y < IH; y++) for (let x = 0; x < IW; x++) {
+    const i = y * IW + x, nx = x / IW, ny = y / IH;
+    const coast = .7 + .035 * Math.sin(ny * 9) + .08 * (fbm(ny * 4, 3.3) - .5);
+    const t = fbm(x / 40, y / 40);
+    if (nx < coast) {                       // kara buzu / sabit deniz buzu
+      let L = .76 + .2 * (t - .5) + .08 * (fbm(x / 7, y / 7) - .5);
+      if (Math.abs(fbm(x / 70 + 10, y / 70) - .5) < .01) L -= .22;   // buz çatlakları
+      lum[i] = L;
+    } else {                                // açık deniz ve yüzen buz parçaları
+      const f = fbm(x / 22 + 50, y / 22);
+      if (f > .57) lum[i] = .55 + .3 * (f - .57); else { lum[i] = .06 + .05 * t; sea[i] = 1; }
+    }
+    tg.forEach(T => {                       // guano lekesi (güven arttıkça biraz büyük)
+      const d = Math.hypot(x - T.nx * IW, y - T.ny * IH), r = (3 + T.guven * 4) * (.7 + .7 * fbm(x / 3, y / 3));
+      gm[i] = Math.max(gm[i], Math.min(1, Math.max(0, (r - d) / 2.5)));
+    });
+  }
+  // Her bantta guano ve deniz farklı parlaklıkta görünür
+  const k = {B4: [.58, 1], B3: [.45, 1], B8: [.28, .55]};
+  for (const b in k) {
+    const c = document.createElement('canvas'); c.width = IW; c.height = IH;
+    const g = c.getContext('2d'), img = g.createImageData(IW, IH);
+    for (let i = 0; i < IW * IH; i++) {
+      let v = lum[i] * (1 - k[b][0] * gm[i]) * (sea[i] ? k[b][1] : (b === 'B8' ? 1.08 : 1));
+      v = Math.max(0, Math.min(1, v)) * 255;
+      img.data.set([v * .9, v * .96, v, 255], i * 4);
+    }
+    g.putImageData(img, 0, 0); scenes[b] = c;
+  }
+}
+
+/* ---------- Durum ---------- */
+let targets = [], band = 'B4', paused = false, sample = true;
+let clock = 0, last = performance.now();
+let idx = 0, phaseT = 0, from = {x: .5, y: .5};
+const locked = new Set();
+const SLEW = 1.1, TRACK = 1.3, HOLD = 2.8, DONE = 4;    // saniye cinsinden aşama süreleri
+
+/* Sahnenin ekrana "kaplayarak" sığdırılması ve normalize koordinatı piksele çevirme */
+function rect() { const s = Math.max(W / IW, H / IH); return {s, x: (W - IW * s) / 2, y: (H - IH * s) / 2}; }
+const toPx = (R, nx, ny) => ({x: R.x + nx * IW * R.s, y: R.y + ny * IH * R.s});
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const fmt = (v, ns, ew) => { const s = v < 0 ? (ew ? 'W' : 'S') : (ew ? 'E' : 'N'); return Math.abs(v).toFixed(4) + '° ' + s; };
+
+/* ---------- Ana döngü ---------- */
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (!paused) { clock += dt; phaseT += dt; }
+  if (W && targets.length) { step(); draw(); }
+  requestAnimationFrame(frame);
+}
+
+function step() {
+  if (reduce) { targets.forEach((_, i) => locked.add(i)); idx = targets.length; return; }
+  if (idx >= targets.length) {                      // hepsi bulundu → biraz bekle, baştan başla
+    if (phaseT > DONE) { locked.clear(); idx = 0; phaseT = 0; from = {x: .5, y: .5}; updateList(); }
+    return;
+  }
+  if (phaseT > SLEW + TRACK && !locked.has(idx)) { locked.add(idx); updateList(); }
+  if (phaseT > SLEW + TRACK + HOLD) { from = {x: targets[idx].nx, y: targets[idx].ny}; idx++; phaseT = 0; updateList(); }
+}
+
+/* ---------- Çizim ---------- */
+function draw() {
+  const R = rect(), fs = Math.max(9, Math.min(13, Math.min(W, H) / 34));
+  ctx.clearRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(scenes[band], R.x, R.y, IW * R.s, IH * R.s);
+  ctx.fillStyle = '#0006'; ctx.fillRect(0, 0, W, H);     // HUD okunsun diye sahneyi biraz karart
+
+  ctx.font = `400 ${fs}px "IBM Plex Mono", monospace`;
+  ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+  const cx = W / 2, cy = H / 2, cur = targets[Math.min(idx, targets.length - 1)];
+
+  // Hedef çerçevesinin şu anki konumu ve aşaması
+  let mode = 'TAMAM', des = null, box = 0;
+  if (idx < targets.length) {
+    const T = targets[idx], a = toPx(R, from.x, from.y), b = toPx(R, T.nx, T.ny);
+    if (phaseT < SLEW) { const e = ease(phaseT / SLEW); des = {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; box = 60; mode = 'ARANIYOR'; }
+    else if (phaseT < SLEW + TRACK) { const e = (phaseT - SLEW) / TRACK, j = (1 - e) * 3; des = {x: b.x + (Math.random() - .5) * j, y: b.y + (Math.random() - .5) * j}; box = 60 - 36 * ease(e); mode = 'İZLENİYOR'; }
+    else { des = b; box = 24; mode = 'KİLİTLENDİ'; }
+  }
+
+  // Kilitlenmiş hedeflerin küçük işaretleri
+  locked.forEach(i => {
+    if (i === idx) return;
+    const p = toPx(R, targets[i].nx, targets[i].ny);
+    stroke(HUD, .8); diamond(p.x, p.y, 6); ctx.fillStyle = HUD; ctx.globalAlpha = .8;
+    ctx.fillText('T' + (i + 1), p.x + 10, p.y - 8); ctx.globalAlpha = 1;
+  });
+
+  // Merkez nişangâh
+  stroke(HUD, .9);
+  line(cx - 28, cy, cx - 10, cy); line(cx + 10, cy, cx + 28, cy); line(cx, cy - 28, cx, cy - 10); line(cx, cy + 10, cx, cy + 28);
+  ctx.beginPath(); ctx.arc(cx, cy, 2, 0, 7); ctx.stroke();
+  stroke(HUD, .35); line(cx - W * .18, cy, cx - 60, cy); line(cx + 60, cy, cx + W * .18, cy);
+
+  // Üst bant: boylam ölçeği
+  const lon = des ? lonAt(R, des.x) : cur.boylam;
+  tapeH(cx, fs * 2.4, Math.min(W * .5, 520), lon, fs);
+
+  // Sol bant: güven, sağ bant: yörünge yüksekliği
+  const conf = mode === 'KİLİTLENDİ' ? cur.guven : mode === 'İZLENİYOR' ? cur.guven * ((phaseT - SLEW) / TRACK) : 0;
+  barV(W * .07, cy, H * .45, conf, 'GÜV', fs);
+  tapeV(W * .93, cy, H * .45, 786 + Math.sin(clock * .7) * .4, fs);
+
+  // Hedef çerçevesi
+  if (des) {
+    stroke(HUD, .4); ctx.setLineDash([3, 5]); line(cx, cy, des.x, des.y); ctx.setLineDash([]);
+    stroke(HUD, 1); ctx.lineWidth = mode === 'KİLİTLENDİ' ? 1.6 : 1;
+    if (mode === 'KİLİTLENDİ') { ctx.strokeRect(des.x - box / 2, des.y - box / 2, box, box); diamond(des.x, des.y, 4); }
+    else brackets(des.x, des.y, box);
+    ctx.lineWidth = 1;
+    if (mode === 'KİLİTLENDİ') dataBlock(des, box, cur, fs);
+  }
+
+  // Köşe yazıları
+  ctx.fillStyle = HUD; ctx.textAlign = 'left';
+  const L = fs * 1.6, pad = Math.max(12, W * .025);
+  txt(`S2A  L2A  ${band}`, pad, H - pad - L * 2);
+  txt(`GSD 10M  SWATH 290KM`, pad, H - pad - L);
+  txt(des ? `${fmt(latAt(R, des.y), 0, 0)}  ${fmt(lonAt(R, des.x), 0, 1)}` : '', pad, H - pad);
+  ctx.textAlign = 'right';
+  const d = new Date(); txt(d.toISOString().slice(11, 19) + 'Z', W - pad, pad + fs);
+  txt(`HDF ${Math.min(locked.size, targets.length)}/${targets.length}`, W - pad, H - pad - L);
+  ctx.fillStyle = mode === 'KİLİTLENDİ' ? HUD : ICE;
+  if (mode !== 'KİLİTLENDİ' || (clock * 3 | 0) % 2) txt(mode, W - pad, H - pad);
+  ctx.textAlign = 'left'; ctx.fillStyle = HUD;
+  if (sample) { ctx.fillStyle = '#d9b84a'; txt('ÖRNEK VERİ', pad, pad + fs); }
+}
+
+/* Ekran konumundan yaklaşık enlem/boylam (sadece görsel ölçek için) */
+function lonAt(R, px) { const n = (px - R.x) / (IW * R.s); return (n - .06) / .5 * 360 - 180; }
+function latAt(R, py) { const n = (py - R.y) / (IH * R.s); return latMax - (n - .15) / .7 * latSpan; }
+let latMax = 0, latSpan = 1;
+
+/* ---------- Küçük çizim yardımcıları ---------- */
+function stroke(c, a) { ctx.strokeStyle = c; ctx.globalAlpha = a; }
+function line(a, b, c, d) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.globalAlpha = ctx.globalAlpha; }
+function txt(s, x, y) { ctx.globalAlpha = 1; ctx.fillText(s, x, y); }
+function diamond(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.stroke(); }
+function brackets(x, y, s) {
+  const h = s / 2, k = s * .28;
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
+    ctx.beginPath(); ctx.moveTo(x + a * h, y + b * (h - k)); ctx.lineTo(x + a * h, y + b * h); ctx.lineTo(x + a * (h - k), y + b * h); ctx.stroke();
+  });
+}
+function tapeH(cx, y, w, val, fs) {     // yatay kayan ölçek
+  const ppd = w / 40; stroke(HUD, .8); ctx.fillStyle = HUD; ctx.textAlign = 'center';
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - w / 2, y - fs * 2, w, fs * 4); ctx.clip();
+  for (let d = Math.floor(val - 22); d <= val + 22; d++) {
+    const x = cx + (d - val) * ppd;
+    if (d % 5 === 0) { line(x, y, x, y + (d % 10 === 0 ? 9 : 5)); if (d % 10 === 0) { ctx.globalAlpha = .8; ctx.fillText(((d % 360) + 360) % 360, x, y - fs * .8); } }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+  stroke(HUD, 1); line(cx, y + 12, cx - 5, y + 18); line(cx, y + 12, cx + 5, y + 18);
+  ctx.strokeRect(cx - fs * 2.6, y + 20, fs * 5.2, fs * 1.6);
+  ctx.fillText('BOY ' + val.toFixed(1), cx, y + 20 + fs * .8); ctx.textAlign = 'left';
+}
+function tapeV(x, cy, h, val, fs) {     // dikey kayan ölçek (yörünge yüksekliği, km)
+  stroke(HUD, .8); ctx.fillStyle = HUD; ctx.textAlign = 'right';
+  const ppu = h / 20;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 60, cy - h / 2, 80, h); ctx.clip();
+  for (let u = Math.floor(val - 11); u <= val + 11; u++) {
+    const y = cy - (u - val) * ppu; line(x, y, x + (u % 5 === 0 ? 10 : 5), y);
+    if (u % 5 === 0 && Math.abs(y - cy) > fs * 1.3) { ctx.globalAlpha = .8; ctx.fillText(u, x - 6, y); }
+  }
+  ctx.restore(); stroke(HUD, 1); ctx.strokeRect(x - fs * 5.2, cy - fs * .8, fs * 5, fs * 1.6);
+  ctx.fillText(val.toFixed(1), x - fs * .6, cy); ctx.textAlign = 'center'; ctx.fillText('YÜK KM', x - fs * 2.2, cy - h / 2 - fs); ctx.textAlign = 'left';
+}
+function barV(x, cy, h, v, label, fs) { // dikey güven çubuğu (0–100)
+  stroke(HUD, .8); ctx.fillStyle = HUD;
+  line(x, cy - h / 2, x, cy + h / 2);
+  for (let i = 0; i <= 10; i++) { const y = cy + h / 2 - i * h / 10; line(x, y, x + (i % 5 ? 4 : 9), y); }
+  const y = cy + h / 2 - v * h; ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(x + 12, y); ctx.lineTo(x + 20, y - 5); ctx.lineTo(x + 20, y + 5); ctx.closePath(); ctx.fill();
+  ctx.fillText(Math.round(v * 100), x + 24, y); ctx.textAlign = 'center'; ctx.fillText(label, x, cy - h / 2 - fs); ctx.textAlign = 'left';
+}
+function dataBlock(p, box, T, fs) {     // kilitlenen hedefin bilgi kutusu
+  const lines = [`T${idx + 1}  ${T.koloni.toUpperCase()}`, `GÜVEN  ${(T.guven * 100).toFixed(0)}%`, `${fmt(T.enlem, 0, 0)}`, `${fmt(T.boylam, 0, 1)}`, `TARİH  ${T.tarih}`];
+  const lh = fs * 1.5, w = Math.max(...lines.map(s => ctx.measureText(s).width)) + 20, h = lines.length * lh + 12;
+  let x = p.x + box / 2 + 26, y = p.y - h / 2;
+  if (x + w > W - 10) x = p.x - box / 2 - 26 - w;          // sağa sığmazsa sola koy
+  y = Math.max(10, Math.min(H - h - 10, y));
+  stroke(HUD, .7); line(p.x + Math.sign(x - p.x) * box / 2, p.y, x + (x > p.x ? 0 : w), y + h / 2);
+  ctx.fillStyle = '#000b'; ctx.globalAlpha = 1; ctx.fillRect(x, y, w, h);
+  stroke(HUD, .9); ctx.strokeRect(x + .5, y + .5, w, h);
+  ctx.fillStyle = HUD; lines.forEach((s, i) => { ctx.globalAlpha = i ? .9 : 1; ctx.fillText(s, x + 10, y + 6 + lh * (i + .5)); });
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- Liste ve tablo ---------- */
+function updateList() {
+  document.querySelectorAll('#tgts li').forEach((li, i) => {
+    li.classList.toggle('locked', locked.has(i));
+    li.classList.toggle('active', i === idx);
+    li.querySelector('.c').textContent = locked.has(i) ? 'KİLİT' : (i === idx ? '···' : '—');
+  });
+}
+function buildList(list) {
+  const ul = $('tgts'), tb = $('rows'); ul.innerHTML = '';
+  list.forEach((d, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = 'T' + (i + 1);
+    const k = document.createElement('span'); k.textContent = d.koloni;
+    const c = document.createElement('span'); c.className = 'c'; c.textContent = '—';
+    b.append(n, k, c);
+    b.onclick = () => {                     // listeden seçince o hedefe atla
+      from = idx < targets.length ? {x: targets[idx].nx, y: targets[idx].ny} : {x: .5, y: .5};
+      idx = i; phaseT = 0; updateList();
+    };
+    li.append(b); ul.append(li);
+
+    const tr = document.createElement('tr');
+    [['T' + (i + 1)], [d.koloni], [d.enlem.toFixed(4), 'num'], [d.boylam.toFixed(4), 'num'], [(d.guven * 100).toFixed(0) + '%', 'num conf'], [d.tarih]]
+      .forEach(([v, cls]) => { const td = document.createElement('td'); td.textContent = v; if (cls) td.className = cls; tr.append(td); });
+    tb.append(tr);
+  });
+}
+
+/* ---------- Kontroller ---------- */
+document.querySelectorAll('.ctrl [data-b]').forEach(b => b.onclick = () => {
+  band = b.dataset.b;
+  document.querySelectorAll('.ctrl [data-b]').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('pause').onclick = e => { paused = !paused; e.target.setAttribute('aria-pressed', paused); e.target.textContent = paused ? 'DEVAM' : 'DURAKLAT'; };
+
+/* ---------- Veriyi yükle ---------- */
+fetch('detections.json').then(r => r.json()).then(data => {
+  const list = data.tespitler || [];
+  const lats = list.map(d => d.enlem); latMax = Math.max(...lats); latSpan = (latMax - Math.min(...lats)) || 1;
+  targets = list.map(d => ({...d, nx: .06 + ((d.boylam + 180) / 360) * .5, ny: .15 + ((latMax - d.enlem) / latSpan) * .7}));
+  sample = data.ornek_veri !== false;
+  if (!sample) { $('sampleNote').hidden = true; $('sampleWarn').hidden = true; }
+  buildScenes(targets); buildList(list); updateList();
+}).catch(() => { $('tgts').innerHTML = '<li style="padding:12px 16px">detections.json okunamadı (yerel sunucuyla aç).</li>'; });
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
