@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konsol taslağı</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06111f;--bg2:#0a1a2e;--line:#1a3350;--line2:#26496e;--w:#eaf4fb;--ice:#8fd0f2;--dim:#5f7f99;--or:#ff7a1a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--w);font:400 12px/1.5 "IBM Plex Mono",monospace;width:1440px;height:900px;overflow:hidden;
+ background-image:linear-gradient(var(--bg2) 1px,transparent 1px),linear-gradient(90deg,var(--bg2) 1px,transparent 1px);background-size:48px 48px}
+.top{height:56px;display:flex;align-items:center;gap:32px;padding:0 32px;border-bottom:1px solid var(--line);background:#06111fe6}
+.logo{font:600 14px "Space Grotesk";letter-spacing:.18em}
+.logo span{color:var(--or)}
+.nav{display:flex;gap:28px;color:var(--dim);letter-spacing:.14em;font-size:11px}
+.nav b{color:var(--w);font-weight:500;border-bottom:1px solid var(--or);padding-bottom:3px}
+.stat{margin-left:auto;display:flex;gap:24px;color:var(--dim);letter-spacing:.12em;font-size:11px}
+.stat i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:8px;box-shadow:0 0 10px var(--or)}
+.stat .on{color:var(--w)}
+.grid{display:grid;grid-template-columns:330px 1fr 330px;height:calc(900px - 56px - 150px)}
+.col{padding:28px 28px 0;position:relative}
+.l{border-right:1px solid var(--line)}
+.r{border-left:1px solid var(--line)}
+.eyebrow{color:var(--or);letter-spacing:.2em;font-size:10px;margin-bottom:14px}
+h1{font:500 30px/1.12 "Space Grotesk";letter-spacing:-.01em;margin-bottom:14px}
+h1 em{font-style:normal;color:var(--ice)}
+.lead{color:#9fb6c8;font-size:12px;line-height:1.65;margin-bottom:22px}
+.lbl{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;letter-spacing:.18em;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stream{height:300px;overflow:hidden;font-size:10.5px;line-height:1.75;color:#4f7391;-webkit-mask:linear-gradient(#0000,#000 22%,#000 70%,#0000);mask:linear-gradient(#0000,#000 22%,#000 70%,#0000);padding-top:6px;white-space:pre}
+.stream .hl{color:var(--or)}
+.stream .wt{color:#cfe2ef}
+.center{position:relative;display:grid;place-items:center}
+.center svg{width:640px;height:640px}
+.panel{border:1px solid var(--line);margin-bottom:16px;background:#071628cc}
+.panel h3{display:flex;justify-content:space-between;font-weight:400;font-size:10px;letter-spacing:.18em;color:var(--dim);padding:9px 14px;border-bottom:1px solid var(--line)}
+.panel h3 b{color:var(--or);font-weight:500}
+.pb{padding:14px}
+.big{font:300 56px/1 "Space Grotesk";color:var(--or);letter-spacing:-.02em}
+.big small{font-size:18px;color:var(--dim);margin-left:4px}
+.name{font:500 16px "Space Grotesk";margin:2px 0 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:11px}
+.kv dt{color:var(--dim)}.kv dd{text-align:right}
+.bars{display:grid;grid-template-columns:28px 1fr 34px;gap:8px 10px;align-items:center;font-size:10.5px}
+.bars s{display:block;height:4px;background:var(--line);position:relative;text-decoration:none}
+.bars s u{position:absolute;inset:0 auto 0 0;background:var(--ice)}
+.bars s u.o{background:var(--or)}
+.bars span:last-child{text-align:right;color:var(--dim)}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.tg div{border:1px solid var(--line2);text-align:center;padding:5px 0;color:var(--dim);font-size:11px}
+.tg .on{border-color:var(--w);color:var(--w)}
+.list div{display:grid;grid-template-columns:52px 1fr 40px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--dim)}
+.list div:last-child{border:0}
+.list .a{color:var(--w);background:linear-gradient(90deg,#ff7a1a22,transparent)}
+.list .a b{color:var(--or)}
+.list b{font-weight:500}
+.list span:last-child{text-align:right}
+.bottom{height:150px;border-top:1px solid var(--line);display:grid;grid-template-columns:330px 1fr 330px;background:#06111fe6}
+.bottom>div{padding:18px 28px}
+.bottom .mid{border-left:1px solid var(--line);border-right:1px solid var(--line);padding:18px 32px}
+.note{color:#c79a5a;font-size:10px;letter-spacing:.1em}
+.cta{display:inline-block;margin-top:12px;border:1px solid var(--or);color:var(--or);padding:9px 16px;letter-spacing:.16em;font-size:11px}
+.cta+.cta{border-color:var(--line2);color:var(--w);margin-left:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">PNG<span>·</span>SENTINEL</div>
+  <nav class="nav"><b>KONSOL</b><span>ÖZET</span><span>YÖNTEM</span><span>SONUÇLAR</span><span>HAKKIMDA</span></nav>
+  <div class="stat"><span class="on"><i></i>ALGILAYICI AKTİF</span><span>S2A · L2A</span><span>UTC 14:32:07</span></div>
+</header>
+
+<div class="grid">
+  <section class="col l">
+    <div class="eyebrow">// UZAKTAN ALGILAMA · MAKİNE ÖĞRENMESİ</div>
+    <h1>İmparator penguen kolonilerini <em>uzaydan</em> buluyoruz.</h1>
+    <p class="lead">Sentinel-2 görüntülerinde guano lekelerini otomatik tespit edip kolonileri deniz buzu değişimiyle ilişkilendiren bir öğrenci projesi.</p>
+    <div class="lbl"><span>PİKSEL AKIŞI</span><span>B4 · B3 · B8</span></div>
+    <div class="stream" id="stream"></div>
+  </section>
+
+  <section class="center">
+    <svg id="seek" viewBox="0 0 640 640"></svg>
+  </section>
+
+  <section class="col r">
+    <div class="panel">
+      <h3><span>HEDEF · TGT-01</span><b>● KİLİT</b></h3>
+      <div class="pb">
+        <div class="big">94<small>% güven</small></div>
+        <div class="name">Örnek Koloni A</div>
+        <dl class="kv"><dt>ENLEM</dt><dd>70.6213° S</dd><dt>BOYLAM</dt><dd>8.1462° W</dd><dt>TARİH</dt><dd>2024-11-03</dd><dt>LEKE ALANI</dt><dd>≈ 3 100 m²</dd></dl>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><span>SPEKTRAL İMZA</span><span>YANSIMA</span></h3>
+      <div class="pb">
+        <div class="bars">
+          <span>B4</span><s><u class="o" style="width:38%"></u></s><span>0.38</span>
+          <span>B3</span><s><u style="width:52%"></u></s><span>0.52</span>
+          <span>B8</span><s><u style="width:71%"></u></s><span>0.71</span>
+        </div>
+        <div class="tg"><div class="on">B4</div><div>B3</div><div>B8</div></div>
+      </div>
+    </div>
+    <div class="panel list">
+      <h3><span>HEDEF LİSTESİ</span><span>2 / 5</span></h3>
+      <div class="a"><b>TGT-01</b><span>Örnek Koloni A</span><span>94</span></div>
+      <div class="a"><b>TGT-02</b><span>Örnek Koloni B</span><span>88</span></div>
+      <div><span>TGT-03</span><span>Örnek Koloni C</span><span>—</span></div>
+    </div>
+  </section>
+</div>
+
+<footer class="bottom">
+  <div><div class="eyebrow" style="margin:0 0 8px">// DURUM</div><div style="font:500 15px 'Space Grotesk'">Tarama sürüyor · 2 koloni kilitlendi</div><div class="note" style="margin-top:10px">⚠ GÖSTERİLEN VERİLER ÖRNEKTİR</div></div>
+  <div class="mid"><div class="lbl" style="border-top:0;padding-top:0"><span>UYDU GEÇİŞLERİ & TESPİTLER</span><span>2018 — 2026</span></div><svg id="tl" width="100%" height="84" viewBox="0 0 716 84" preserveAspectRatio="none"></svg></div>
+  <div><span class="cta">TARAMAYI BAŞLAT ▸</span><span class="cta">SONUÇLAR</span></div>
+</footer>
+
+<script>
+/* ---- veri akışı (Matrix hissi, sade) ---- */
+let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;
+const L=[];for(let i=0;i<20;i++){const lat=(-70.5-r()*.4).toFixed(4),lon=(-8-r()*.4).toFixed(4),v=r().toFixed(3),g=r();
+ const t=`${lat}  ${lon}  ${v}  ${(r()).toFixed(3)}  ${g>.82?'GUANO':'buz  '}`;L.push(g>.82?`<span class="hl">${t}</span>`:i%5==0?`<span class="wt">${t}</span>`:t)}
+document.getElementById('stream').innerHTML=L.join('\n');
+
+/* ---- uydu görüntüsü (yapay) ---- */
+function noise(seed){let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;const N=64,g=Array.from({length:N*N},r),at=(x,y)=>g[((y%N+N)%N)*N+((x%N+N)%N)];
+ return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=at(xi,yi),b=at(xi+1,yi),c=at(xi,yi+1),d=at(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
+const n=noise(9),fbm=(x,y)=>{let v=0,a=.5,f=1;for(let o=0;o<5;o++){v+=a*n(x*f,y*f);a*=.5;f*=2}return v};
+const S=500,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S);
+const T=[[200,215,9],[300,330,7],[178,350,5]];
+for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4,coast=330+30*Math.sin(y/50)+60*(fbm(y/90,2)-.5),t=fbm(x/45,y/45);let v,sea=0;
+ if(x<coast){v=.78+.2*(t-.5)+.07*(fbm(x/7,y/7)-.5);if(Math.abs(fbm(x/80+9,y/80)-.5)<.009)v-=.25}else{const f=fbm(x/26+40,y/26);if(f>.57)v=.6+.3*(f-.57);else{v=.05+.04*t;sea=1}}
+ let m=0;T.forEach(([tx,ty,rr])=>{const d=Math.hypot(x-tx,y-ty),R=rr*(.7+.7*fbm(x/3,y/3));m=Math.max(m,Math.min(1,Math.max(0,(R-d)/3)))});v*=1-.6*m;
+ v=Math.max(0,Math.min(1,v));im.data.set([18+v*200,40+v*200,70+v*185,255],i)}
+g.putImageData(im,0,0);
+
+/* ---- arayıcı dürbün (SVG) ---- */
+const C=320,R=250,W='#eaf4fb',O='#ff7a1a',I='#8fd0f2';
+const P=(a,rad)=>[C+rad*Math.cos((a-90)*Math.PI/180),C+rad*Math.sin((a-90)*Math.PI/180)];
+let h=`<defs><clipPath id="cl"><circle cx="${C}" cy="${C}" r="${R}"/></clipPath>
+<radialGradient id="vg"><stop offset="60%" stop-color="#06111f" stop-opacity="0"/><stop offset="100%" stop-color="#06111f" stop-opacity=".85"/></radialGradient>
+<linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="${I}" stop-opacity="0"/><stop offset="1" stop-color="${I}" stop-opacity=".22"/></linearGradient></defs>
+<g clip-path="url(#cl)"><image href="${c.toDataURL()}" x="${C-R}" y="${C-R}" width="${2*R}" height="${2*R}"/>
+<rect x="0" y="0" width="640" height="640" fill="#06111f" opacity=".25"/>
+<path d="M${C} ${C} L${P(20,R)} A${R} ${R} 0 0 1 ${P(62,R)} Z" fill="url(#sw)"/>
+<circle cx="${C}" cy="${C}" r="${R}" fill="url(#vg)"/></g>`;
+[85,170].forEach(rr=>h+=`<circle cx="${C}" cy="${C}" r="${rr}" fill="none" stroke="${W}" stroke-opacity=".28" stroke-dasharray="2 6"/>`);
+h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="${W}" stroke-opacity=".7"/>`;
+h+=`<circle cx="${C}" cy="${C}" r="${R+26}" fill="none" stroke="${W}" stroke-opacity=".18"/>`;
+for(let a=0;a<360;a+=2){const k=a%10==0?12:5,[x1,y1]=P(a,R+4),[x2,y2]=P(a,R+4+k);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${W}" stroke-opacity="${a%10?'.35':'.8'}"/>`;
+ if(a%30==0){const[x,y]=P(a,R+40);h+=`<text x="${x}" y="${y}" fill="${W}" fill-opacity=".7" font-size="11" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Mono">${String(a).padStart(3,'0')}</text>`}}
+// turuncu tarama sektörü
+h+=`<path d="M${P(20,R+26)} A${R+26} ${R+26} 0 0 1 ${P(62,R+26)}" fill="none" stroke="${O}" stroke-width="3"/>`;
+// nişangâh
+[[C-R,C,C-30,C],[C+30,C,C+R,C],[C,C-R,C,C-30],[C,C+30,C,C+R]].forEach(([a,b,cc,d])=>h+=`<line x1="${a}" y1="${b}" x2="${cc}" y2="${d}" stroke="${W}" stroke-opacity=".35"/>`);
+h+=`<circle cx="${C}" cy="${C}" r="3" fill="none" stroke="${W}"/>`;
+// hedefler (görüntü koordinatı → svg)
+const tp=([x,y])=>[C-R+x,C-R+y];
+const [ax,ay]=tp(T[0]),[bx,by]=tp(T[1]),[cx2,cy2]=tp(T[2]);
+// kilitli hedef 1
+h+=`<rect x="${ax-18}" y="${ay-18}" width="36" height="36" fill="none" stroke="${O}" stroke-width="1.6"/>
+<path d="M${ax} ${ay-7} L${ax+7} ${ay} L${ax} ${ay+7} L${ax-7} ${ay} Z" fill="none" stroke="${O}" stroke-width="1.6"/>
+<line x1="${ax-18}" y1="${ay}" x2="${ax-40}" y2="${ay}" stroke="${O}"/><line x1="${ax+18}" y1="${ay}" x2="${ax+40}" y2="${ay}" stroke="${O}"/>
+<line x1="${ax}" y1="${ay-18}" x2="${ax}" y2="${ay-40}" stroke="${O}"/>
+<path d="M${ax+18} ${ay-18} L${ax+52} ${ay-52} L${ax+150} ${ay-52}" fill="none" stroke="${O}" stroke-opacity=".8"/>
+<rect x="${ax+50}" y="${ay-76}" width="136" height="48" fill="#06111f" fill-opacity=".85"/><text x="${ax+56}" y="${ay-60}" fill="${O}" font-size="12" font-weight="600" font-family="IBM Plex Mono">TGT-01  LOCK</text>
+<text x="${ax+56}" y="${ay-38}" fill="${W}" font-size="11" font-family="IBM Plex Mono">CONF 0.94 · 3100 m²</text>`;
+// kilitli hedef 2 (küçük)
+h+=`<path d="M${bx} ${by-6} L${bx+6} ${by} L${bx} ${by+6} L${bx-6} ${by} Z" fill="none" stroke="${O}"/><rect x="${bx+9}" y="${by-8}" width="48" height="16" fill="#06111f" fill-opacity=".85"/><text x="${bx+12}" y="${by+4}" fill="${O}" font-size="10" font-family="IBM Plex Mono">TGT-02</text>`;
+// aranan hedef 3 (köşeli çerçeve, beyaz)
+const b=26,k=9;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>h+=`<path d="M${cx2+sx*b} ${cy2+sy*(b-k)} L${cx2+sx*b} ${cy2+sy*b} L${cx2+sx*(b-k)} ${cy2+sy*b}" fill="none" stroke="${W}" stroke-width="1.4"/>`);
+h+=`<rect x="${cx2-30}" y="${cy2+33}" width="76" height="16" fill="#06111f" fill-opacity=".7"/><text x="${cx2-26}" y="${cy2+44}" fill="${W}" fill-opacity=".8" font-size="10" font-family="IBM Plex Mono">İZLENİYOR…</text>`;
+h+=`<line x1="${C}" y1="${C}" x2="${cx2+20}" y2="${cy2-20}" stroke="${W}" stroke-opacity=".45" stroke-dasharray="3 5"/>`;
+// köşe etiketleri
+h+=`<text x="${C}" y="${C+R+62}" fill="${W}" fill-opacity=".55" font-size="10" text-anchor="middle" letter-spacing="2" font-family="IBM Plex Mono">ARAYICI · ZOOM ×4 · GSD 10 M</text>`;
+document.getElementById('seek').innerHTML=h;
+
+/* ---- zaman şeridi ---- */
+let t='';const X=y=>20+(y-2018)/8*676;
+for(let y=2018;y<=2026;y++){t+=`<line x1="${X(y)}" y1="44" x2="${X(y)}" y2="54" stroke="#5f7f99"/><text x="${X(y)}" y="72" fill="#5f7f99" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${y}</text>`}
+t+=`<line x1="20" y1="49" x2="696" y2="49" stroke="#26496e"/>`;
+for(let i=0;i<70;i++){const x=20+r()*676;t+=`<line x1="${x}" y1="38" x2="${x}" y2="49" stroke="#8fd0f2" stroke-opacity=".35"/>`}
+// örnek deniz buzu eğrisi
+let d='M20 20';for(let x=20;x<=696;x+=8){d+=` L${x} ${18+8*Math.sin(x/40)+((x-20)/676)*10}`}
+t+=`<path d="${d}" fill="none" stroke="#eaf4fb" stroke-opacity=".6"/>`;
+[[2024.84,'A'],[2024.8,''],[2024.87,'']].forEach(([y],i)=>t+=`<path d="M${X(y)+i*7} 40 l5 -5 l5 5 l-5 5 Z" fill="#ff7a1a"/>`);
+t+=`<text x="${X(2024.8)-8}" y="10" fill="#ff7a1a" font-size="10" text-anchor="end" font-family="IBM Plex Mono">2024 TESPİTLERİ</text>`;
+t+=`<text x="24" y="12" fill="#eaf4fb" fill-opacity=".6" font-size="10" font-family="IBM Plex Mono">— deniz buzu (örnek)</text>`;
+document.getElementById('tl').innerHTML=t;
+</script>
+</body>
+</html>
